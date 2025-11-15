@@ -25,6 +25,26 @@ export class CategoryController {
     }
   }
 
+  async getCategory(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { categoryId } = req.params;
+      if (!categoryId) {
+        throw new AppError(400, 'BAD_REQUEST', 'Category ID is required');
+      }
+
+      const category = await categoryService.getCategory(categoryId);
+
+      const response: ApiResponse = {
+        success: true,
+        data: category,
+      };
+
+      res.json(response);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async createCategory(req: Request, res: Response, next: NextFunction) {
     try {
       const errors = validationResult(req);

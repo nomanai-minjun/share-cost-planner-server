@@ -5,12 +5,14 @@ import dotenv from 'dotenv';
 import swaggerUi from 'swagger-ui-express';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { swaggerSpec } from './utils/swagger';
+
+// 라우트 임포트
 import projectRoutes from './routes/projects';
-import memberRoutes from './routes/members';
-import categoryRoutes from './routes/categories';
-import expenseItemRoutes from './routes/expense-items';
-import actualExpenseRoutes from './routes/actual-expenses';
-import statsRoutes from './routes/stats';
+import categoriesRouter from './routes/categories.router';
+import itemsRouter from './routes/items.router';
+import expensesRouter from './routes/expenses.router';
+import invitesRouter from './routes/invites.router';
+import adsRouter from './routes/ads.router';
 
 dotenv.config();
 
@@ -36,13 +38,13 @@ app.get('/health', (_req, res) => {
 app.use('/v1/docs', swaggerUi.serve);
 app.get('/v1/docs', swaggerUi.setup(swaggerSpec));
 
-// API Routes
-app.use('/api/projects', projectRoutes);
-app.use('/api/projects', memberRoutes);
-app.use('/api/projects', categoryRoutes);
-app.use('/api/projects', expenseItemRoutes);
-app.use('/api/projects', actualExpenseRoutes);
-app.use('/api/projects', statsRoutes);
+// API Routes - RESTful 구조
+app.use('/api/projects', projectRoutes);      // 프로젝트 및 하위 리소스
+app.use('/api/categories', categoriesRouter); // 개별 카테고리
+app.use('/api/items', itemsRouter);           // 개별 아이템
+app.use('/api/expenses', expensesRouter);     // 개별 지출
+app.use('/api/invites', invitesRouter);       // 초대 관리
+app.use('/api/ads', adsRouter);               // 광고
 
 // 404 Handler
 app.use(notFoundHandler);
@@ -54,4 +56,5 @@ app.listen(PORT, () => {
   console.log(`🚀 Server is running on port ${PORT}`);
   console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`🌐 CORS enabled for: ${FRONTEND_URL}`);
+  console.log(`📋 API Documentation: http://localhost:${PORT}/v1/docs`);
 });

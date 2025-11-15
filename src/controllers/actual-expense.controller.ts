@@ -25,6 +25,26 @@ export class ActualExpenseController {
     }
   }
 
+  async getActualExpense(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { expenseId } = req.params;
+      if (!expenseId) {
+        throw new AppError(400, 'BAD_REQUEST', 'Expense ID is required');
+      }
+
+      const expense = await actualExpenseService.getActualExpense(expenseId);
+
+      const response: ApiResponse = {
+        success: true,
+        data: expense,
+      };
+
+      res.json(response);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async createActualExpense(req: Request, res: Response, next: NextFunction) {
     try {
       const errors = validationResult(req);

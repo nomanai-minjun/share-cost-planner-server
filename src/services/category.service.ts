@@ -17,6 +17,20 @@ export class CategoryService {
     return categories as Category[];
   }
 
+  async getCategory(categoryId: string): Promise<Category> {
+    const { data: category, error } = await supabaseAdmin
+      .from('categories')
+      .select('*')
+      .eq('id', categoryId)
+      .single();
+
+    if (error || !category) {
+      throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Category not found');
+    }
+
+    return category as Category;
+  }
+
   async createCategory(
     projectId: string,
     userId: string,

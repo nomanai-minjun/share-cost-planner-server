@@ -18,6 +18,20 @@ export class ActualExpenseService {
     return expenses as ActualExpense[];
   }
 
+  async getActualExpense(expenseId: string): Promise<ActualExpense> {
+    const { data: expense, error } = await supabaseAdmin
+      .from('actual_expenses')
+      .select('*, expense_splits(*)')
+      .eq('id', expenseId)
+      .single();
+
+    if (error || !expense) {
+      throw new AppError(404, 'ACTUAL_EXPENSE_NOT_FOUND', 'Actual expense not found');
+    }
+
+    return expense as ActualExpense;
+  }
+
   async createActualExpense(
     expenseItemId: string,
     paidBy: string,
