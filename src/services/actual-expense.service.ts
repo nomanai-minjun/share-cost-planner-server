@@ -37,15 +37,32 @@ export class ActualExpenseService {
     paidBy: string,
     data: CreateActualExpenseRequest
   ): Promise<ActualExpense> {
-    // 비용 항목 존재 확인
+    // 비용 항목 존재 확인 및 프로젝트 ID 가져오기
     const { data: expenseItem } = await supabaseAdmin
       .from('expense_items')
-      .select('id')
+      .select('id, project_id')
       .eq('id', expenseItemId)
       .single();
 
     if (!expenseItem) {
       throw new AppError(404, 'EXPENSE_ITEM_NOT_FOUND', 'Expense item not found');
+    }
+
+    // 프로젝트 멤버 확인 및 없으면 추가
+    const { data: members } = await supabaseAdmin
+      .from('project_members')
+      .select('*')
+      .eq('project_id', expenseItem.project_id);
+
+    if (!members || members.length === 0) {
+      console.log(`No members found for project ${expenseItem.project_id}, adding user ${paidBy} as admin`);
+      await supabaseAdmin
+        .from('project_members')
+        .insert({
+          project_id: expenseItem.project_id,
+          user_id: paidBy,
+          role: 'admin',
+        });
     }
 
     // 분담 금액 합계가 실제 지출 금액과 일치하는지 확인
@@ -75,7 +92,12 @@ export class ActualExpenseService {
       .single();
 
     if (expenseError || !actualExpense) {
-      throw new AppError(500, 'ACTUAL_EXPENSE_CREATE_FAILED', 'Failed to create actual expense');
+      console.error('Supabase error creating actual expense:', expenseError);
+      throw new AppError(
+        500,
+        'ACTUAL_EXPENSE_CREATE_FAILED',
+        `Failed to create actual expense: ${expenseError?.message || 'Unknown error'}`
+      );
     }
 
     // 분담 정보 저장

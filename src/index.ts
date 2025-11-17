@@ -13,6 +13,7 @@ import itemsRouter from './routes/items.router';
 import expensesRouter from './routes/expenses.router';
 import invitesRouter from './routes/invites.router';
 import adsRouter from './routes/ads.router';
+import profileRouter from './routes/profile.router';
 
 dotenv.config();
 
@@ -45,6 +46,7 @@ app.use('/api/items', itemsRouter);           // 개별 아이템
 app.use('/api/expenses', expensesRouter);     // 개별 지출
 app.use('/api/invites', invitesRouter);       // 초대 관리
 app.use('/api/ads', adsRouter);               // 광고
+app.use('/api/profile', profileRouter);       // 프로필 관리
 
 // 404 Handler
 app.use(notFoundHandler);

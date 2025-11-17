@@ -6,14 +6,30 @@ export class MemberService {
   async getMembers(projectId: string): Promise<ProjectMember[]> {
     const { data: members, error } = await supabaseAdmin
       .from('project_members')
-      .select('*, users:user_id(id, email)')
+      .select('*')
       .eq('project_id', projectId);
 
     if (error) {
-      throw new AppError(500, 'MEMBERS_FETCH_FAILED', 'Failed to fetch members');
+      console.error('Supabase error fetching members:', error);
+      throw new AppError(500, 'MEMBERS_FETCH_FAILED', `Failed to fetch members: ${error.message}`);
     }
 
-    return members as ProjectMember[];
+    // Fetch user details separately from auth.users
+    const membersWithUsers = await Promise.all(
+      (members || []).map(async (member) => {
+        const { data: userData } = await supabaseAdmin.auth.admin.getUserById(member.user_id);
+        return {
+          ...member,
+          user: userData?.user ? {
+            id: userData.user.id,
+            email: userData.user.email,
+            name: userData.user.user_metadata?.name || userData.user.email,
+          } : null,
+        };
+      })
+    );
+
+    return membersWithUsers as ProjectMember[];
   }
 
   async addMember(projectId: string, userId: string, role: 'admin' | 'editor' | 'viewer'): Promise<ProjectMember> {

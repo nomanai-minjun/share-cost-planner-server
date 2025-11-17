@@ -9,8 +9,8 @@ const router = Router({ mergeParams: true });
 const createActualExpenseValidation = [
   body('amount').isNumeric().withMessage('Amount must be a number'),
   body('expense_date').isISO8601().withMessage('Invalid date format'),
-  body('payment_method').optional().isIn(['card', 'cash', 'transfer', 'other']),
-  body('receipt_url').optional().isURL().withMessage('Invalid URL'),
+  body('payment_method').optional().isString(),
+  body('receipt_url').optional().isString(),
   body('memo').optional().isString(),
   body('splits').isArray({ min: 1 }).withMessage('At least one split is required'),
   body('splits.*.user_id').notEmpty().withMessage('User ID is required for split'),
@@ -20,8 +20,8 @@ const createActualExpenseValidation = [
 const updateActualExpenseValidation = [
   body('amount').optional().isNumeric().withMessage('Amount must be a number'),
   body('expense_date').optional().isISO8601().withMessage('Invalid date format'),
-  body('payment_method').optional().isIn(['card', 'cash', 'transfer', 'other']),
-  body('receipt_url').optional().isURL().withMessage('Invalid URL'),
+  body('payment_method').optional().isString(),
+  body('receipt_url').optional().isString(),
   body('memo').optional().isString(),
   body('splits').optional().isArray({ min: 1 }).withMessage('At least one split is required'),
   body('splits.*.user_id').optional().notEmpty().withMessage('User ID is required for split'),

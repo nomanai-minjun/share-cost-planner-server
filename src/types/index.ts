@@ -70,6 +70,18 @@ export interface AdView {
   viewed_at: string;
 }
 
+export interface UserProfile {
+  id: string;
+  user_id: string;
+  nickname: string;
+  birth_date?: string;
+  gender?: 'male' | 'female' | 'other';
+  interests?: string[];
+  is_complete: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 // Request Types
 export interface CreateProjectRequest {
   name: string;
@@ -124,6 +136,20 @@ export interface CreateActualExpenseRequest {
 export interface InviteMemberRequest {
   email: string;
   role: 'admin' | 'editor' | 'viewer';
+}
+
+export interface CreateProfileRequest {
+  nickname: string;
+  birth_date?: string;
+  gender?: 'male' | 'female' | 'other';
+  interests?: string[];
+}
+
+export interface UpdateProfileRequest {
+  nickname?: string;
+  birth_date?: string;
+  gender?: 'male' | 'female' | 'other';
+  interests?: string[];
 }
 
 // Response Types
