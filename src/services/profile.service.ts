@@ -1,6 +1,7 @@
 import { supabaseAdmin } from './supabase';
 import { UserProfile, CreateProfileRequest, UpdateProfileRequest } from '../types';
 import { AppError } from '../middleware/error-handler';
+import { randomBytes } from 'crypto';
 
 export class ProfileService {
   async getProfile(userId: string): Promise<UserProfile | null> {
@@ -110,6 +111,84 @@ export class ProfileService {
     }
 
     return { is_complete: profile.is_complete };
+  }
+
+  async uploadAvatar(
+    userId: string,
+    file: any
+  ): Promise<{ avatar_url: string }> {
+    try {
+      // 기존 프로필 확인
+      const profile = await this.getProfile(userId);
+      if (!profile) {
+        throw new AppError(404, 'PROFILE_NOT_FOUND', 'Profile not found. Please create a profile first.');
+      }
+
+      // 파일 확장자 추출
+      const fileExt = file.originalname.split('.').pop();
+      // 고유한 파일명 생성 (timestamp + random)
+      const timestamp = Date.now();
+      const randomString = randomBytes(8).toString('hex');
+      const fileName = `${timestamp}-${randomString}.${fileExt}`;
+      const filePath = `${userId}/${fileName}`;
+
+      // 기존 아바타가 있으면 삭제
+      if (profile.avatar_url) {
+        try {
+          const oldFilePath = profile.avatar_url.split('/avatars/')[1];
+          if (oldFilePath) {
+            await supabaseAdmin.storage.from('avatars').remove([oldFilePath]);
+          }
+        } catch (error) {
+          console.error('Failed to delete old avatar:', error);
+          // 기존 파일 삭제 실패해도 계속 진행
+        }
+      }
+
+      // Supabase Storage에 파일 업로드
+      const { error: uploadError } = await supabaseAdmin.storage
+        .from('avatars')
+        .upload(filePath, file.buffer, {
+          contentType: file.mimetype,
+          upsert: false,
+        });
+
+      if (uploadError) {
+        console.error('Supabase upload error:', uploadError);
+        throw new AppError(500, 'UPLOAD_FAILED', 'Failed to upload avatar image');
+      }
+
+      // Public URL 생성
+      const { data: urlData } = supabaseAdmin.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      if (!urlData || !urlData.publicUrl) {
+        throw new AppError(500, 'URL_GENERATION_FAILED', 'Failed to generate public URL');
+      }
+
+      const avatarUrl = urlData.publicUrl;
+
+      // 프로필 업데이트
+      const { error: updateError } = await supabaseAdmin
+        .from('user_profiles')
+        .update({ avatar_url: avatarUrl, updated_at: new Date().toISOString() })
+        .eq('user_id', userId);
+
+      if (updateError) {
+        // 업로드한 파일 삭제
+        await supabaseAdmin.storage.from('avatars').remove([filePath]);
+        throw new AppError(500, 'PROFILE_UPDATE_FAILED', 'Failed to update profile with avatar URL');
+      }
+
+      return { avatar_url: avatarUrl };
+    } catch (error) {
+      if (error instanceof AppError) {
+        throw error;
+      }
+      console.error('Unexpected error in uploadAvatar:', error);
+      throw new AppError(500, 'AVATAR_UPLOAD_ERROR', 'An unexpected error occurred during avatar upload');
+    }
   }
 }
 

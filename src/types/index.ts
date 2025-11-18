@@ -1,3 +1,5 @@
+import 'multer';
+
 // Database Types
 export interface Project {
   id: string;
@@ -74,6 +76,7 @@ export interface UserProfile {
   id: string;
   user_id: string;
   nickname: string;
+  avatar_url?: string;
   birth_date?: string;
   gender?: 'male' | 'female' | 'other';
   interests?: string[];
@@ -186,12 +189,13 @@ export interface AuthUser {
   role?: string;
 }
 
-// Express Request with Auth
+// Express Request with Auth and Multer
 declare global {
   namespace Express {
     interface Request {
       user?: AuthUser;
       projectMember?: ProjectMember;
+      file?: Multer.File;
     }
   }
 }

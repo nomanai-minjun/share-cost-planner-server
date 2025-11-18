@@ -92,6 +92,29 @@ export class ProfileController {
       next(error);
     }
   }
+
+  async uploadAvatar(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user) {
+        throw new AppError(401, 'UNAUTHORIZED', 'User not authenticated');
+      }
+
+      if (!req.file) {
+        throw new AppError(400, 'NO_FILE', 'No file uploaded');
+      }
+
+      const result = await profileService.uploadAvatar(req.user.id, req.file);
+
+      const response: ApiResponse = {
+        success: true,
+        data: result,
+      };
+
+      res.json(response);
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const profileController = new ProfileController();
